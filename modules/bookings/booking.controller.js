@@ -1,6 +1,6 @@
 const Booking = require("./booking.model");
 const { validateTicketCount } = require("./booking.validation");
-const TempEvent = require("./tempEvent.model");
+const Event = require("../events/event.model");
 const mongoose = require("mongoose");
 // Test controller
 const testBooking = (req, res) => {
@@ -35,7 +35,7 @@ const createBooking = async (req, res) => {
 
     try {
         const { eventId, ticketCount } = req.body;
-        const userId = req.user.id;
+        const userId = req.user._id;
 
         // Validate ticket quantity
         const validation = validateTicketCount(ticketCount);
@@ -61,12 +61,12 @@ const createBooking = async (req, res) => {
         await session.withTransaction(async () => {
 
             // Atomically reserve available seats
-            const reservedEvent = await TempEvent.findOneAndUpdate(
+            const reservedEvent = await Event.findOneAndUpdate(
                 {
                     _id: eventId,
-                    publishingStatus: "published",
+                    status: "published",
                     availableSeats: { $gte: ticketCount },
-                    eventDate: { $gt: new Date() }
+                    startDate: { $gt: new Date() }
                 },
                 {
                     $inc: { availableSeats: -ticketCount }
@@ -130,7 +130,7 @@ const cancelBooking = async (req, res) => {
 
     try {
         const { bookingId } = req.params;
-        const userId = req.user.id;
+        const userId = req.user._id;
 
         // Validate booking ID
         if (!mongoose.Types.ObjectId.isValid(bookingId)) {
@@ -169,7 +169,7 @@ const cancelBooking = async (req, res) => {
             }
 
             // Find event
-            const event = await TempEvent.findById(
+            const event = await Event.findById(
                 booking.eventId
             ).session(session);
 
@@ -181,7 +181,7 @@ const cancelBooking = async (req, res) => {
 
             // Check 24-hour cancellation restriction
             const currentTime = new Date();
-            const eventTime = new Date(event.eventDate);
+            const eventTime = new Date(event.startDate);
 
             const hoursRemaining =
                 (eventTime - currentTime) / (1000 * 60 * 60);
@@ -195,20 +195,36 @@ const cancelBooking = async (req, res) => {
             }
 
             // Restore available seats
-            const updatedEvent = await TempEvent.findOneAndUpdate(
-                {
-                    _id: event._id
-                },
-                {
-                    $inc: {
-                        availableSeats: booking.ticketCount
-                    }
-                },
-                {
-                    new: true,
-                    session
-                }
-            );
+           
+const updatedEvent = await Event.findOneAndUpdate(
+    {
+        _id: event._id,
+        $expr: {
+            $lte: [
+                { $add: ["$availableSeats", booking.ticketCount] },
+                "$capacity"
+            ]
+        }
+    },
+    {
+        $inc: {
+            availableSeats: booking.ticketCount
+        }
+    },
+    {
+        new: true,
+        session
+    }
+);
+
+if (!updatedEvent) {
+    const error = new Error(
+        "Cannot restore tickets because event capacity would be exceeded."
+    );
+    error.statusCode = 409;
+    throw error;
+}
+
 
             // Update booking status
             booking.bookingStatus = "cancelled";
@@ -240,7 +256,7 @@ const cancelBooking = async (req, res) => {
 // Get bookings of logged-in user
 const getMyBookings = async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user._id;
 
         const bookings = await Booking.find({
             userId: userId

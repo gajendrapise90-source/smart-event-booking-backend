@@ -222,7 +222,7 @@ Recommended test cases:
 |---|---|
 | Ved | User Authentication & Management |
 | Virendra | Event Management |
-| Gajendra Pise | Event Booking & Management |
+| Gajendra | Event Booking & Management |
 | Priya | Deployment |
 | Pallavi | Cloud & DevOps |
 

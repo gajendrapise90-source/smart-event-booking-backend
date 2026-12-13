@@ -1,18 +1,51 @@
-# Smart Event Booking & Management Platform
+# Smart Event Booking – Backend
 
-A MERN Stack-based event booking and management application that allows users to browse events, book tickets, view their bookings, and cancel eligible bookings.
+A RESTful backend API for the Smart Event Booking platform, developed using **Node.js, Express.js and MongoDB**.
 
-## Project Overview
+The backend handles authentication, event management, ticket bookings, booking cancellation, role-based authorization and administrative operations.
 
-The backend provides REST APIs for authentication, event management, and ticket booking.
+## Features
 
-The system supports three main roles:
+### Authentication and Authorization
+- User registration and login
+- Password hashing using bcryptjs
+- JWT-based authentication
+- Protected API routes
+- Role-based access control
+- Forgot password and reset password functionality
 
-- **Admin:** Manages users and oversees the platform.
-- **Organizer:** Creates and manages events.
-- **User:** Browses events and manages ticket bookings.
+### Event Management
+- Create and manage events
+- Update event details
+- Publish and unpublish events
+- Retrieve published events
+- Retrieve individual event details
+- Organizer-specific event management
+- Event validation
 
-## Technology Stack
+### Booking Management
+- Book event tickets
+- Maximum 10 tickets per booking
+- Check available ticket capacity
+- Prevent overbooking
+- View personal booking history
+- Cancel bookings
+- Restrict cancellation within 24 hours of the event
+- Restore available seats after cancellation
+- MongoDB transaction-based booking operations
+
+### Admin Management
+- Administrative API routes
+- User management
+- Event management
+- Booking management
+- Role-based access restrictions
+
+### Email Integration
+- Centralized email configuration
+- Password reset email functionality
+
+## Tech Stack
 
 - Node.js
 - Express.js
@@ -20,51 +53,42 @@ The system supports three main roles:
 - Mongoose
 - JSON Web Token (JWT)
 - bcryptjs
-- Postman
+- Joi
+- Nodemon
 
 ## Project Structure
 
 ```text
 backend/
-│
 ├── config/
-│   └── db.js
-│
+│   └── email.js
 ├── middleware/
-│   ├── auth.js
-│   └── tempAuth.middleware.js
-│
+│   └── auth.js
 ├── models/
 │   └── User.js
-│
 ├── modules/
+│   ├── admin/
+│   │   ├── admin.routes.js
+│   │   └── adminController.js
 │   ├── auth/
 │   │   ├── auth.controller.js
 │   │   └── auth.routes.js
-│   │
 │   ├── bookings/
-│   │   ├── booking.config.js
 │   │   ├── booking.controller.js
-│   │   ├── booking.model.js
-│   │   ├── booking.routes.js
-│   │   ├── booking.validation.js
-│   │   ├── tempEvent.controller.js
-│   │   └── tempEvent.model.js
-│   │
+│   │   └── booking.routes.js
 │   └── events/
 │       ├── event.controller.js
-│       ├── event.middleware.js
 │       ├── event.model.js
 │       ├── event.routes.js
 │       ├── event.service.js
 │       └── event.validator.js
-│
+├── .env
 ├── .env.example
 ├── .gitignore
 ├── package.json
 ├── package-lock.json
-├── server.js
-└── README.md
+├── README.md
+└── server.js
 ```
 
 ## Installation and Setup
@@ -75,7 +99,7 @@ backend/
 git clone https://github.com/gajendrapise90-source/smart-event-booking-backend.git
 ```
 
-### 2. Navigate to the backend folder
+### 2. Navigate to the backend directory
 
 ```bash
 cd smart-event-booking-backend
@@ -89,153 +113,123 @@ npm install
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the backend root directory.
+Create your `.env` file using the provided `.env.example` template.
 
-Add the environment variables required by your project configuration, such as:
-
-```env
-PORT=5000
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
+```bash
+copy .env.example .env
 ```
 
-Use the exact variable names expected by your existing configuration files.
+Configure the required values for:
 
-**Important:** Never upload your actual `.env` file or database credentials to GitHub.
+- MongoDB connection
+- Server port
+- JWT authentication
+- Email/SMTP configuration
+- Other application settings defined in `.env.example`
 
-### 5. Start the server
+**Important:** Never upload your actual `.env` file or expose passwords, JWT secrets or email credentials on GitHub.
+
+### 5. Start the development server
 
 ```bash
 npm run dev
 ```
 
-Backend URL:
+For production:
+
+```bash
+npm start
+```
+
+The backend runs on the configured port, typically:
 
 ```text
 http://localhost:5000
 ```
 
-## API Documentation
+## API Endpoints
 
 Base URL:
 
 ```text
-http://localhost:5000
+http://localhost:5000/api
 ```
 
-### 1. Authentication APIs
+### Authentication
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/auth/register` | Register a new user |
-| POST | `/api/auth/login` | Login user |
+| POST | `/auth/register` | Register user |
+| POST | `/auth/login` | User login |
+| GET | `/auth/test` | Test authentication |
 
-Authentication features:
+Password recovery and reset functionality are also implemented.
 
-- User registration and login
-- Password hashing
-- JWT token generation
-- Protected API routes
-
-### 2. Event Management APIs
+### Events
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/events` | Get events |
-| GET | `/api/events/:id` | Get event details |
-| POST | `/api/events` | Create event |
-| PUT | `/api/events/:id` | Update event |
-| PATCH | `/api/events/:id/publish` | Publish event |
-| PATCH | `/api/events/:id/unpublish` | Unpublish event |
+| GET | `/events` | List published events |
+| GET | `/events/:id` | Get event details |
+| POST | `/events` | Create event |
+| PUT | `/events/:id` | Update event |
+| PATCH | `/events/:id/publish` | Publish event |
+| PATCH | `/events/:id/unpublish` | Unpublish event |
 
-### 3. Event Booking APIs
+### Bookings
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/bookings/create` | Create a booking |
-| GET | `/api/bookings/my-bookings` | Get logged-in user's bookings |
-| PATCH | `/api/bookings/:bookingId/cancel` | Cancel a booking |
+| POST | `/bookings/create` | Create booking |
+| GET | `/bookings/my-bookings` | Get user bookings |
+| PATCH | `/bookings/:bookingId/cancel` | Cancel booking |
 
-### Booking Request Example
+All protected endpoints require an appropriate authentication token and authorization.
 
-**POST** `/api/bookings/create`
+### Authentication Header
 
-```json
-{
-  "eventId": "YOUR_EVENT_ID",
-  "ticketCount": 2
-}
-```
-
-For protected APIs, provide the JWT token in the Authorization header:
-
-```text
+```http
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
 
-## Booking Management Features
+## Booking Business Rules
 
-- Users can browse available events.
-- Authenticated users can book event tickets.
-- Users can book between 1 and 10 tickets per request.
-- Available ticket capacity is updated after successful booking.
-- Users can view their own booking history.
-- Users can cancel eligible bookings.
-- Cancelled tickets are restored to available event capacity.
-- Booking cancellation is restricted within 24 hours of the event.
-- Duplicate cancellation is prevented.
-- Users cannot view or cancel another user's bookings.
-- Insufficient ticket availability is handled.
-- MongoDB transactions are used for booking operations where configured.
+1. Only authenticated users can book tickets.
+2. Ticket quantity must be between 1 and 10.
+3. Available seats are checked before booking.
+4. Booking operations use MongoDB transactions.
+5. Users can view their own booking history.
+6. Booking cancellation is restricted within 24 hours of the event.
+7. Available seats are restored after successful cancellation.
 
-## Security Features
+## Database
 
-- JWT-based authentication
-- Password hashing
-- Protected routes
-- User-specific booking access
-- Input validation
-- Booking ownership verification
-- Ticket availability checks
+MongoDB is used as the primary database.
 
-## Testing
+Mongoose manages database models and relationships.
 
-APIs can be tested using Postman.
+Main collections include:
 
-Recommended test cases:
+- Users
+- Events
+- Bookings
 
-1. User registration and login
-2. JWT authentication
-3. Successful ticket booking
-4. Booking history
-5. Booking cancellation
-6. Ticket capacity restoration
-7. Duplicate cancellation prevention
-8. User ownership verification
-9. Insufficient ticket availability
-10. Cancellation within 24 hours
-11. Simultaneous booking and capacity protection
+**Note:** Booking operations use MongoDB transactions, so the MongoDB deployment must support transactions (for example, a replica set).
 
-## Team Responsibilities
+## Frontend Integration
 
-| Team Member | Module / Responsibility |
-|---|---|
-| Ved | User Authentication & Management |
-| Virendra | Event Management |
-| Gajendra | Event Booking & Management |
-| Priya | Deployment |
-| Pallavi | Cloud & DevOps |
+Frontend repository:
 
-## Developer
+https://github.com/gajendrapise90-source/smart-event-booking-frontend
+
+The backend provides REST APIs consumed by the React frontend.
+
+## Backend Repository
+
+https://github.com/gajendrapise90-source/smart-event-booking-backend
+
+## Author
 
 **Gajendra Pise**
 
-Responsibility: Event Booking & Management Backend APIs
-
-## Repository
-
-[Smart Event Booking Backend – GitHub](https://github.com/gajendrapise90-source/smart-event-booking-backend)
-
----
-
-This project is developed as a MERN Stack Minor Project.
+Smart Event Booking – MERN Stack Project

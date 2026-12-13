@@ -31,9 +31,9 @@ const listQuery = Joi.object({
 
     status: Joi.string().valid("draft", "published").optional()
 });
-
 module.exports = {
     eventBody,
     eventId,
-    listQuery
+    listQuery,
+    
 };

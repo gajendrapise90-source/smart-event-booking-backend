@@ -25,7 +25,11 @@ const protect = async (req, res, next) => {
                     message: "User not found"
                 });
             }
-
+if (req.user.isActive === false) {
+    return res.status(403).json({
+        message: "Your account has been deactivated. Please contact the administrator."
+    });
+}
             return next();
 
         } catch (error) {
@@ -39,7 +43,44 @@ const protect = async (req, res, next) => {
         message: "Not authorized, no token provided"
     });
 };
+// Optional JWT authentication
+const optionalProtect = async (req, res, next) => {
+    const authHeader = req.headers.authorization;
 
+    // Allow public visitors without a token
+    if (!authHeader || !authHeader.startsWith("Bearer")) {
+        return next();
+    }
+
+    try {
+        const token = authHeader.split(" ")[1];
+
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
+
+        req.user = await User.findById(decoded.id).select("-password");
+
+        if (!req.user) {
+            return res.status(401).json({
+                message: "User not found"
+            });
+        }
+
+        if (req.user.isActive === false) {
+            return res.status(403).json({
+                message: "Your account has been deactivated. Please contact the administrator."
+            });
+        }
+
+        next();
+    } catch (error) {
+        return res.status(401).json({
+            message: "Not authorized, invalid token"
+        });
+    }
+};
 // Role-Based Access Control
 const authorize = (...roles) => {
     return (req, res, next) => {
@@ -53,4 +94,4 @@ const authorize = (...roles) => {
     };
 };
 
-module.exports = { protect, authorize };
+module.exports = { protect, authorize, optionalProtect };

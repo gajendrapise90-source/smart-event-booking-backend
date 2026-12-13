@@ -15,18 +15,23 @@ const eventSchema = new mongoose.Schema({
         maxlength: 5000
     },
 
-    location: {
-        type: String,
-        required: true,
-        trim: true,
-        maxlength: 300
-    },
+location: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 300
+},
 
-    startDate: {
-        type: Date,
-        required: true
-    },
+organizer: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+},
 
+startDate: {
+    type: Date,
+    required: true
+},
     endDate: {
         type: Date,
         required: true

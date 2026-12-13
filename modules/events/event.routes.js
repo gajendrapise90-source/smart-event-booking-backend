@@ -10,47 +10,66 @@ const {
     listQuery
 } = require("./event.validator");
 
+const {
+    protect,
+    authorize,
+    optionalProtect
+} = require("../../middleware/auth");
 const id = validate(eventId, "params");
 
-// List events
+// Public event listing
 router.get(
     "/",
     validate(listQuery, "query"),
     controller.list
 );
 
-// Get event by ID
+// Organizer: Get my own events
+router.get(
+    "/my-events",
+    protect,
+    authorize("Organizer", "Admin"),
+    validate(listQuery, "query"),
+    controller.listMyEvents
+);
+
+// Public event details
 router.get(
     "/:id",
+    optionalProtect,
     id,
     controller.get
 );
-
-// Create event
+// Organizer and Admin only
 router.post(
     "/",
+    protect,
+    authorize("Organizer", "Admin"),
     validate(eventBody),
     controller.create
 );
 
-// Update event
 router.put(
     "/:id",
+    protect,
+    authorize("Organizer", "Admin"),
     id,
     validate(eventBody),
     controller.update
 );
 
-// Publish event
 router.patch(
     "/:id/publish",
+    protect,
+    authorize("Organizer", "Admin"),
     id,
     controller.publish
 );
 
-// Unpublish event
 router.patch(
     "/:id/unpublish",
+    protect,
+    authorize("Organizer", "Admin"),
     id,
     controller.unpublish
 );

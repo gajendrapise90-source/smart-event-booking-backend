@@ -6,6 +6,7 @@ require("dotenv").config();
 const connectDB = require("./config/db");
 
 // Import module routes
+const adminRoutes = require("./modules/admin/admin.routes");
 const authRoutes = require("./modules/auth/auth.routes");
 const eventRoutes = require("./modules/events/event.routes");
 const bookingRoutes = require("./modules/bookings/booking.routes");
@@ -17,6 +18,7 @@ app.use(cors());
 app.use(express.json());
 
 // Register module routes
+app.use("/api/admin", adminRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/bookings", bookingRoutes);

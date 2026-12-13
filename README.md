@@ -59,7 +59,7 @@ backend/
 │       ├── event.service.js
 │       └── event.validator.js
 │
-├── .env
+├── .env.example
 ├── .gitignore
 ├── package.json
 ├── package-lock.json

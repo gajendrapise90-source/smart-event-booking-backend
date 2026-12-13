@@ -276,10 +276,35 @@ const getMyBookings = async (req, res) => {
         });
     }
 };
+
+// Admin: Get all bookings
+const getAllBookings = async (req, res) => {
+    try {
+        const bookings = await Booking.find()
+            .populate("userId", "name email")
+            .populate("eventId", "title location startDate")
+            .sort({ bookingDate: -1 });
+
+        return res.status(200).json({
+            success: true,
+            message: "All bookings retrieved successfully!",
+            totalBookings: bookings.length,
+            data: bookings
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
 module.exports = {
     testBooking,
     validateBooking,
     createBooking,
     cancelBooking,
-    getMyBookings
+    getMyBookings,
+    getAllBookings
 };
